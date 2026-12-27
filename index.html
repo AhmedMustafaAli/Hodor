@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="تطبيق موبايل أوفلاين لتسجيل الحضور والانصراف وحساب الأوفر تايم والتأخيرات وصافي المرتب الشهري" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="حضوري" />
+  <title>حضوري - الحضور والأوفر تايم والمرتب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="حضوري" class="brand-icon" />
+        <div>
+          <h1 class="brand-title">حضوري</h1>
+          <span class="brand-sub" id="header-shift-sub">7:00 ص – 3:00 م</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-theme-toggle" class="icon-btn" type="button" aria-label="تبديل الوضع الليلي" title="تبديل الوضع الليلي">
+          <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- TAB 1: TODAY -->
+      <section id="tab-today" class="tab-panel active" aria-label="الرئيسية">
+        <div class="hero-card">
+          <div class="hero-top">
+            <span class="hero-date" id="today-date-label">--</span>
+            <span class="badge badge-primary" id="today-type-badge">يوم عمل</span>
+          </div>
+          <div>
+            <div class="live-clock tabular" id="live-clock">00:00:00</div>
+            <div class="live-period-info" id="today-shift-info">الشفت الرسمي: 7:00 ص – 3:00 م (8 ساعات)</div>
+          </div>
+
+          <div class="clock-action-wrap" id="today-action-area"></div>
+
+          <div class="quick-row">
+            <button type="button" class="quick-btn" id="btn-today-manual">تعديل / وقت يدوي</button>
+            <button type="button" class="quick-btn" id="btn-today-leave">إجازة مدفوعة</button>
+            <button type="button" class="quick-btn" id="btn-today-absent">تسجيل غياب</button>
+          </div>
+        </div>
+
+        <div class="card" id="today-breakdown-card">
+          <div class="card-title-row">
+            <h2 class="card-title">حسبة النهاردة</h2>
+            <span class="badge badge-muted tabular" id="today-net-badge">0 ج.م</span>
+          </div>
+          <div id="today-breakdown-body"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title" id="home-month-title">ملخص الشهر الحالي</h2>
+            <button type="button" class="btn btn-sm" data-goto-tab="salary">التفاصيل</button>
+          </div>
+          <div class="stats-grid" id="home-month-stats"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LOG & CALENDAR -->
+      <section id="tab-log" class="tab-panel" aria-label="السجل">
+        <div class="period-bar">
+          <button type="button" class="icon-btn" id="log-prev-month" aria-label="الشهر السابق">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <div class="period-title">
+            <strong id="log-period-label">--</strong>
+            <span id="log-period-range">--</span>
+          </div>
+          <button type="button" class="icon-btn" id="log-next-month" aria-label="الشهر التالي">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">التقويم</h2>
+            <span class="card-subtitle">اضغط على أي يوم للتعديل أو التسجيل</span>
+          </div>
+          <div class="cal-weekdays" id="cal-weekdays"></div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+
+        <div class="chip-row" id="log-filters">
+          <button type="button" class="chip active" data-filter="recorded">المسجل</button>
+          <button type="button" class="chip" data-filter="all">الكل</button>
+          <button type="button" class="chip" data-filter="ot">أوفر تايم</button>
+          <button type="button" class="chip" data-filter="late">تأخير</button>
+          <button type="button" class="chip" data-filter="absent">إجازات وغياب</button>
+        </div>
+
+        <div class="log-list" id="log-list"></div>
+      </section>
+
+      <!-- TAB 3: SALARY & ADJUSTMENTS -->
+      <section id="tab-salary" class="tab-panel" aria-label="المرتب">
+        <div class="period-bar no-print">
+          <button type="button" class="icon-btn" id="sal-prev-month" aria-label="الشهر السابق">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <div class="period-title">
+            <strong id="sal-period-label">--</strong>
+            <span id="sal-period-range">--</span>
+          </div>
+          <button type="button" class="icon-btn" id="sal-next-month" aria-label="الشهر التالي">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+        </div>
+
+        <div class="salary-hero">
+          <div class="salary-hero-label">
+            <span>صافي المرتب المتوقع</span>
+            <span id="sal-hero-period" class="tabular"></span>
+          </div>
+          <div class="salary-hero-amount tabular" id="sal-net-amount">12,000 ج.م</div>
+          <div class="salary-hero-grid">
+            <div class="salary-hero-cell">
+              <span>الأساسي</span>
+              <strong class="tabular" id="sal-hero-base">12,000 ج.م</strong>
+            </div>
+            <div class="salary-hero-cell">
+              <span>الإضافات</span>
+              <strong class="tabular" id="sal-hero-add">+0 ج.م</strong>
+            </div>
+            <div class="salary-hero-cell">
+              <span>الخصومات</span>
+              <strong class="tabular" id="sal-hero-ded">0 ج.م</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">تفصيل المرتب والحسابات</h2>
+            <span class="card-subtitle tabular" id="sal-rate-pill">50 ج.م/ساعة</span>
+          </div>
+          <div class="breakdown-list" id="sal-breakdown-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">إحصائيات الشهر</h2>
+          </div>
+          <div class="stats-grid" id="sal-stats-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">بدلات ومكافآت وسلف وخصومات يدوية</h2>
+            <button type="button" class="btn btn-primary btn-sm no-print" id="btn-add-adj">+ إضافة</button>
+          </div>
+          <div id="sal-adj-list"></div>
+        </div>
+
+        <div class="btn-row no-print">
+          <button type="button" class="btn btn-primary" id="btn-export-csv">تصدير كشف Excel (CSV)</button>
+          <button type="button" class="btn" id="btn-print-pdf">طباعة / PDF</button>
+        </div>
+      </section>
+
+      <!-- TAB 4: SETTINGS -->
+      <section id="tab-settings" class="tab-panel" aria-label="الإعدادات">
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">المرتب ومواعيد الشفت</h2>
+            <span class="badge badge-primary tabular" id="set-rate-preview">50 ج.م/س</span>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="set-salary">المرتب الشهري</label>
+              <input id="set-salary" type="number" min="0" step="50" class="input tabular" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-currency">العملة</label>
+              <input id="set-currency" type="text" maxlength="8" class="input" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-shift-start">بداية الشفت</label>
+              <input id="set-shift-start" type="time" class="input tabular" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-shift-end">نهاية الشفت</label>
+              <input id="set-shift-end" type="time" class="input tabular" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-divisor">حسبة اليوم والساعة</label>
+              <select id="set-divisor" class="select">
+                <option value="workdays">أيام العمل (بدون الجمعة)</option>
+                <option value="fixed30">÷ 30 يوم ثابت</option>
+                <option value="actualMonth">÷ أيام الشهر</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-payroll-day">بداية شهر المرتب (يوم)</label>
+              <input id="set-payroll-day" type="number" min="1" max="28" class="input tabular" />
+            </div>
+            <div class="form-group full">
+              <span class="form-label">أيام الإجازة الأسبوعية</span>
+              <div class="weekday-picker" id="set-weekend-picker"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">قواعد التأخير والانصراف والغياب</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="set-late-grace">سماح التأخير (دقيقة)</label>
+              <input id="set-late-grace" type="number" min="0" max="120" class="input tabular" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-late-tier2-after">بداية المضاعفة بعد (دقيقة)</label>
+              <input id="set-late-tier2-after" type="number" min="15" max="300" class="input tabular" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="set-late-mode">طريقة حساب التأخير بعد السماح</label>
+              <select id="set-late-mode" class="select">
+                <option value="after_grace">بعد السماح فقط (الافتراضي)</option>
+                <option value="from_shift_start">من بداية الشفت لو عديت السماح</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-late-t1-mult">معامل الساعة الأولى</label>
+              <input id="set-late-t1-mult" type="number" min="0" step="0.25" class="input tabular" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-late-t2-mult">معامل بعد أول ساعة</label>
+              <input id="set-late-t2-mult" type="number" min="0" step="0.25" class="input tabular" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-early-leave-grace">سماح الانصراف بدري (د)</label>
+              <input id="set-early-leave-grace" type="number" min="0" max="60" class="input tabular" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-early-leave-mult">معامل الانصراف بدري</label>
+              <input id="set-early-leave-mult" type="number" min="0" step="0.25" class="input tabular" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="set-absent-mult">خصم يوم الغياب بدون إذن (مضاعف اليوم)</label>
+              <select id="set-absent-mult" class="select">
+                <option value="1">يوم بيوم (×1)</option>
+                <option value="1.5">يوم ونص (×1.5)</option>
+                <option value="2">يومين (×2)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">قواعد الأوفر تايم (الإضافي)</h2>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="set-early-ot-mult">معامل قبل الشفت (قبل 7)</label>
+              <input id="set-early-ot-mult" type="number" min="0" step="0.25" class="input tabular" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-late-ot-mult">معامل بعد الشفت (بعد 3)</label>
+              <input id="set-late-ot-mult" type="number" min="0" step="0.25" class="input tabular" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-holiday-ot-mult">معامل الجمعة والإجازات</label>
+              <input id="set-holiday-ot-mult" type="number" min="0" step="0.25" class="input tabular" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-ot-grace">حد أدنى لبدء الإضافي (د)</label>
+              <input id="set-ot-grace" type="number" min="0" max="60" class="input tabular" />
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <button type="button" class="btn btn-primary" style="width:100%" id="btn-save-settings">حفظ الإعدادات وتحديث الحسابات</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">الإجازات الرسمية</h2>
+          </div>
+          <div class="form-grid" style="margin-bottom:10px">
+            <div class="form-group">
+              <input id="hol-date" type="date" class="input tabular" />
+            </div>
+            <div class="form-group">
+              <input id="hol-name" type="text" placeholder="اسم الإجازة (مثال: عيد الفطر)" class="input" />
+            </div>
+            <div class="form-group full">
+              <button type="button" class="btn btn-sm" style="width:100%" id="btn-add-holiday">+ إضافة إجازة رسمية</button>
+            </div>
+          </div>
+          <div id="holidays-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h2 class="card-title">النسخ الاحتياطي والبيانات</h2>
+          </div>
+          <p class="card-subtitle" style="margin:0 0 10px">البيانات محفوظة أوفلاين على موبايلك. اعمل نسخة احتياطية كل فترة عشان متضيعش.</p>
+          <div class="btn-row" style="margin-bottom:8px">
+            <button type="button" class="btn btn-primary" id="btn-export-json">تصدير نسخة (JSON)</button>
+            <label class="btn" style="cursor:pointer">
+              استيراد نسخة
+              <input id="input-import-json" type="file" accept="application/json,.json" hidden />
+            </label>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="btn-load-demo">تحميل بيانات تجربة</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-clear-all">مسح كل السجلات</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <button type="button" class="nav-btn active" data-tab="today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="log">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>السجل</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="salary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span>المرتب</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>الإعدادات</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Day Edit Modal -->
+  <div id="day-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="day-modal-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title" id="day-modal-title">تسجيل اليوم</h3>
+        <button type="button" class="icon-btn" data-close-modal="day-modal" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="day-form" style="display:flex;flex-direction:column;gap:12px">
+        <input type="hidden" id="dm-date" />
+        <div class="seg-grid" id="dm-status-seg">
+          <button type="button" class="seg-btn active" data-status="work">يوم عمل</button>
+          <button type="button" class="seg-btn" data-status="absent">غياب بدون إذن</button>
+          <button type="button" class="seg-btn" data-status="paid_leave">إجازة مدفوعة</button>
+          <button type="button" class="seg-btn" data-status="holiday">إجازة رسمية</button>
+        </div>
+
+        <div id="dm-time-fields" style="display:flex;flex-direction:column;gap:10px">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="dm-in">وقت الحضور</label>
+              <input id="dm-in" type="time" class="input tabular" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dm-out">وقت الانصراف</label>
+              <input id="dm-out" type="time" class="input tabular" />
+            </div>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="dm-nextday" />
+            <span>الانصراف بعد منتصف الليل (اليوم التالي)</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="dm-note">ملاحظة (اختياري)</label>
+          <input id="dm-note" type="text" class="input" placeholder="مثال: وصلت بدري لتحضير الطلبية" />
+        </div>
+
+        <div class="preview-box" id="dm-preview"></div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">حفظ اليوم</button>
+          <button type="button" class="btn btn-danger" id="dm-delete" style="flex:0 0 auto">حذف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Adjustment Modal -->
+  <div id="adj-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adj-modal-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 class="sheet-title" id="adj-modal-title">إضافة بند جديد</h3>
+        <button type="button" class="icon-btn" data-close-modal="adj-modal" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="adj-form" style="display:flex;flex-direction:column;gap:12px">
+        <input type="hidden" id="am-id" />
+        <div class="seg-grid" id="am-type-seg">
+          <button type="button" class="seg-btn active" data-type="addition">+ زيادة / مكافأة / بدل</button>
+          <button type="button" class="seg-btn" data-type="deduction">− خصم / سلفة / جزاء</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="am-amount">المبلغ</label>
+            <input id="am-amount" type="number" min="0.01" step="0.5" required class="input tabular" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="am-date">التاريخ</label>
+            <input id="am-date" type="date" required class="input tabular" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="am-title">الوصف</label>
+            <input id="am-title" type="text" required class="input" placeholder="مثال: سلفة / مكافأة أداء / تأمينات" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">حفظ البند</button>
+          <button type="button" class="btn btn-danger" id="am-delete" style="display:none;flex:0 0 auto">حذف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button type="button" id="toast-undo" class="toast-undo" style="display:none">تراجع</button>
+  </div>
+
+  <script src="./calc.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
